@@ -199,6 +199,23 @@ test('walk() breaks iteration', () => {
   equal(indexes, [0])
 })
 
+test('walk() iterates over nodes inserted during traversal', () => {
+  let root = parse('a { a: 1; b: 2 }')
+  let props: string[] = []
+  let indexes: number[] = []
+
+  root.walkDecls((decl, i) => {
+    props.push(decl.prop)
+    indexes.push(i)
+    if (decl.prop === 'a') {
+      decl.after({ prop: 'c', value: '3' })
+    }
+  })
+
+  equal(props, ['a', 'c', 'b'])
+  equal(indexes, [0, 1, 2])
+})
+
 test('walk() adds CSS position to error stack', () => {
   let error = new Error('T')
   error.stack = 'Error: T\n    at b (b.js:2:4)\n    at a (a.js:2:1)'
